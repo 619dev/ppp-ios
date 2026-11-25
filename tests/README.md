@@ -1,8 +1,8 @@
 # Security and localization tests
 
-Version **2.6.7**, iOS build **53**. Run from the `ppp-ios` repository root:
+Version **2.6.8**, iOS build **54**. Run from the `ppp-ios` repository root:
 
-2.6.7 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.6.8 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
@@ -168,3 +168,14 @@ For manual acceptance on iPhone 18 Pro Max / iOS 27.0, Check inactivity-period l
 2026-11-20: Installed and launched on iPhone 18 Pro Max / iOS 27.0; the login screen and Forgot password entry were visually confirmed. The user confirmed manual feature testing passed.
 
 On 2026-11-20, the signed 2.6.7 (53) Release archive and IPA were exported successfully. App Store Connect accepted the upload and reported that the build was processing.
+
+## 2.6.8 update (2026-11-25)
+
+Syncs shared frontend `9cc5486` and adopts Lucide icons for mutual identity verification, group message status, emoji categories, call voice speed, QR scanning, and settings. Emoji input, recents, and stickers remain available.
+
+
+- Open Profile and confirm the footer reads `PaperPhonePlus v2.6.8`. Complete mutual verification and confirm the green Lucide check appears on the contact profile. Open a signed group message and confirm its signature indicator.
+- Open the chat emoji panel. Confirm the toolbar and category tabs use Lucide icons. Select and send an emoji, confirm it appears in Recent, then open the sticker tab and send a sticker.
+- Check that the call speed control, QR scanner, language picker, and proxy controls display Lucide icons.
+
+2026-11-25: Clean frontend build, Capacitor sync, regression checks and a clean Debug build with `CODE_SIGNING_ALLOWED=YES` passed. App and Share Extension versions and signatures were verified. The chat list rendered on iPhone 18 Pro Max / iOS 27.0. The user confirmed manual testing passed.

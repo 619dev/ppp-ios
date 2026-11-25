@@ -4,6 +4,14 @@ All notable changes and new features are recorded here. Historical entries below
 
 所有重要版本改动和新特性统一记录于此。下方历史条目由仓库原有文档迁移而来。
 
+## 2.6.8 — 2026-11-25
+
+- 同步公用前端 `9cc5486`，使用 Lucide 图标呈现双方身份验证、群消息状态、表情分类、通话变声、扫码和设置控件。保留 Emoji 输入、最近使用和贴纸。
+- 主应用、分享扩展和个人信息页底部统一为 2.6.8，iOS build 54。
+- 2026-11-25：前端干净构建、Capacitor 同步、回归检查及使用 `CODE_SIGNING_ALLOWED=YES` 的干净 Debug 构建通过。签名及主应用和分享扩展版本校验通过。已在 iPhone 18 Pro Max / iOS 27.0 启动并确认聊天列表正常显示，用户确认手测通过。
+
+- 正式签名归档和 IPA 校验通过。App Store Connect 已接收 2.6.8（54）并开始处理。
+
 ## 2.6.7
 
 - 吸收公用前端 `43cca72`：个人信息页新增账号删除设置，可选择 3、6、12、24、36 个月未登录后自动删除账号，每次成功登录重新计时；立即删除账号需验证当前密码。登录页支持通过已启用的两步验证应用当前六位验证码重置密码，新密码为 6–128 个字符，重置后旧设备会话退出。服务端需部署支持 `/api/users/account-deletion`、`/api/users/delete`、`/api/auth/reset-password` 和 `account_deleted` 事件的对应更新。保留 iOS Keychain、原生通知、媒体缓存及自适应布局。个人信息页底部、客户端包、主应用与分享扩展统一为 2.6.7（build 53）。

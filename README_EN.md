@@ -12,7 +12,7 @@
 
 The complete release history has moved to [changelog.md](changelog.md).
 
-Version **2.6.7** (iOS build 53) adds inactivity-based account deletion, password-confirmed deletion and TOTP password recovery.
+Version **2.6.8** (iOS build 54) updates in-app icons.
 
 ### iPhone Duo and iPhone 17 family support
 
@@ -77,7 +77,7 @@ After sign-in and local secure-state restoration, the app displays an extra-pass
 
 ## Friendships, group encryption and upgrades
 
-- The Profile footer displays `PaperPhonePlus v2.6.7`. The app and Share Extension both use 2.6.7 (build 53).
+- The Profile footer displays `PaperPhonePlus v2.6.8`. The app and Share Extension both use 2.6.8 (build 54).
 - Deploy an upstream server revision containing `d3e95fe` and `0d65d79`, and upgrade participating group clients together. Server startup repairs one-sided accepted friendships. User profiles support sending friend requests and removing a friendship from both lists. The client refreshes friends on `friendship_changed` and reconnect.
 - New group messages use Sender Key encryption and Ed25519 signatures. Group member keys come from the server; live messages also check current membership and key epoch. Group messaging works without private verification or an unlocked text appearance password. Older group messages with text appearance encryption still need their original password, and history with missing Sender Keys remains pending recovery.
 - Private contacts complete mutual identity verification with a shared text appearance password. Green private identity badges reflect local trust records. Changed identity or signing keys require offline confirmation and re-verification.
@@ -226,6 +226,13 @@ xcodebuild \
 Installing over the existing simulator app preserves its login state and Keychain. Uninstall first only when account and local data should intentionally be erased.
 
 ---
+
+## 2.6.8
+
+Syncs shared frontend `9cc5486` and adopts Lucide icons for mutual identity verification, group message status, emoji categories, call voice speed, QR scanning, and settings. Emoji input, recents, and stickers remain available.
+2026-11-25: Clean frontend build, Capacitor sync, regression checks and a clean Debug build with `CODE_SIGNING_ALLOWED=YES` passed. App and Share Extension versions and signatures were verified. The chat list rendered on iPhone 18 Pro Max / iOS 27.0. The user confirmed manual testing passed.
+
+On 2026-11-25, the signed 2.6.8 (54) Release archive and IPA export passed verification. App Store Connect accepted the upload and began processing.
 
 ## 2.6.7
 
