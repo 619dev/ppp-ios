@@ -1,8 +1,8 @@
 # Security and localization tests
 
-Version **2.6.8**, iOS build **54**. Run from the `ppp-ios` repository root:
+Version **2.7.0**, iOS build **55**. Run from the `ppp-ios` repository root:
 
-2.6.8 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.7.0 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
@@ -47,7 +47,7 @@ The attachment suite checks authenticated downloads, access-token refresh, exter
 
 ## Server integration test
 
-The upstream Paperphone-plus repository contains the server and its MySQL integration fixtures. Use its `client/tests/README.md` for server test setup. Deploy a revision containing `d3e95fe` and `0d65d79`. The server runs `repair_friendships.sql` at startup to restore reciprocal accepted rows. The upstream Compose setup mounts the SQL file and sets `FRIENDSHIP_REPAIR_SQL_PATH`; a rebuilt server can also use its embedded copy. Run server integration checks separately from the iOS suites.
+The upstream Paperphone-plus repository contains the server and its MySQL integration fixtures. Use its `client/tests/README.md` for server test setup. Use server revision `d12cc71` or later for federation and admin repair. Run server integration checks separately from the iOS suites.
 
 ## Protocol and trust model
 
@@ -135,7 +135,7 @@ when trust changes.
 ## Friendship acceptance
 
 Use two accounts on the updated server. Verify an existing one-sided accepted
-friendship is visible to both accounts after server startup. From a profile, remove
+friendship is visible to both accounts after running repair in the server admin dashboard. From a profile, remove
 the friendship and confirm both online lists refresh. Reconnect an offline
 client and confirm its list refreshes. Send a new request, accept it on the other
 account, and verify both contact lists and pending requests update.
@@ -179,3 +179,11 @@ Syncs shared frontend `9cc5486` and adopts Lucide icons for mutual identity veri
 - Check that the call speed control, QR scanner, language picker, and proxy controls display Lucide icons.
 
 2026-11-25: Clean frontend build, Capacitor sync, regression checks and a clean Debug build with `CODE_SIGNING_ALLOWED=YES` passed. App and Share Extension versions and signatures were verified. The chat list rendered on iPhone 18 Pro Max / iOS 27.0. The user confirmed manual testing passed.
+
+## 2.7.0 update (2026-12-08)
+
+Syncs shared frontend `d12cc71`, adding read-only federated timelines and per-post public sharing. The matching server manages allowed sources, and the publishing server must enable sharing. Server 2.7.0 moves friendship repair to the admin dashboard.
+
+With two test servers, check allowlisted sources, named and anonymous public posts, local-only post exclusion, media, paging and read-only detail controls. Test the public sharing checkbox only with a source that has enabled publishing. Verify the Profile footer shows 2.7.0.
+
+The clean frontend build, Capacitor sync, regression checks, signed simulator build with `CODE_SIGNING_ALLOWED=YES`, and signature verification passed. The login screen rendered on iPhone 18 Pro Max. The user confirmed simulator testing passed.
