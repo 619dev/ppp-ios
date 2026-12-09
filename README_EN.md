@@ -12,7 +12,7 @@
 
 The complete release history has moved to [changelog.md](changelog.md).
 
-Version **2.7.0** (iOS build 55) adds federated timelines.
+Version **2.7.3** (iOS build 56) adds federated messaging and encrypted group attachments.
 
 ### iPhone Duo and iPhone 17 family support
 
@@ -77,12 +77,12 @@ After sign-in and local secure-state restoration, the app displays an extra-pass
 
 ## Friendships, group encryption and upgrades
 
-- The Profile footer displays `PaperPhonePlus v2.7.0`. The app and Share Extension both use 2.7.0 (build 55).
+- The Profile footer displays `PaperPhonePlus v2.7.3`. The app and Share Extension both use 2.7.3 (build 56).
 - Deploy an upstream server revision containing `d3e95fe` and `0d65d79`, and upgrade participating group clients together. The server 2.7.0 admin dashboard can repair one-sided accepted friendships. User profiles support sending friend requests and removing a friendship from both lists. The client refreshes friends on `friendship_changed` and reconnect.
 - New group messages use Sender Key encryption and Ed25519 signatures. Group member keys come from the server; live messages also check current membership and key epoch. Group messaging works without private verification or an unlocked text appearance password. Older group messages with text appearance encryption still need their original password, and history with missing Sender Keys remains pending recovery.
 - Private contacts complete mutual identity verification with a shared text appearance password. Green private identity badges reflect local trust records. Changed identity or signing keys require offline confirmation and re-verification.
 - Keychain holds trust records, identity private keys and group keys. Device-key-encrypted offline caches are persisted before sync cursors advance, and signatures are rechecked after restart.
-- The registration API's `kem_pub` contains an Ed25519 signing key. The signed path does not provide ML-KEM post-quantum key agreement. Message signatures do not end-to-end encrypt uploaded attachment bytes.
+- The registration API's `kem_pub` contains an Ed25519 signing key. The signed path does not provide ML-KEM post-quantum key agreement. Version 2.7.3 encrypts new group attachments before upload. Existing attachments retain their original format.
 - See [test instructions](tests/README.md) for regression commands and manual acceptance, and [the changelog](changelog.md) for preserved release history.
 
 ## Tech Stack
@@ -226,6 +226,13 @@ xcodebuild \
 Installing over the existing simulator app preserves its login state and Keychain. Uninstall first only when account and local data should intentionally be erased.
 
 ---
+
+## 2.7.3
+
+Syncs the shared frontend through `b436003`. Enabled timeline sources appear automatically. Federation adds friend requests, end-to-end encrypted private text, and group invitations and QR admission. New group images, video, voice, and files are encrypted before upload, with a 64 MiB per-file limit. Calls remain local to the server. Federation requires compatible servers.
+The clean frontend build, regression checks, and signed simulator build passed. The user confirmed manual testing passed on iPhone 18 Pro Max.
+
+On 2026-12-09, the signed 2.7.3 (56) Release archive and IPA passed verification. App Store Connect accepted the upload and began processing.
 
 ## 2.7.0
 

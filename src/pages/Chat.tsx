@@ -1,6 +1,8 @@
+import GroupAttachment from '../components/GroupAttachment'
+import { encryptGroupAttachment, openGroupAttachment, readGroupAttachment, MAX_GROUP_ATTACHMENT_BYTES } from '../crypto/groupAttachments'
 import { CachedImage, CachedVideo, CachedAudio } from '../components/CachedMedia'
-import { securityErrorText } from '../i18n/security'
-import { getGroupHistory } from '../api/groupHistory'
+import { SecurityError, securityErrorText } from '../i18n/security'
+import { getGroupHistory, getNewGroupMessages } from '../api/groupHistory'
 import { encryptSignedPair, decryptSignedMessage } from '../crypto/authenticatedMessaging'
 import IdentityBadge, { IdentityPrompt } from '../components/IdentityBadge'
 import { useEffect, useRef, useState, useCallback, ReactNode } from 'react'
@@ -50,10 +52,13 @@ const DOWNLOADABLE_MESSAGE_TYPES = new Set(['image', 'video', 'voice', 'file'])
 interface DownloadableMessage {
   url: string
   fileName: string
+  encryptedGroupMedia?: ReturnType<typeof readGroupAttachment>
 }
 
 function downloadableMessage(msgType: string, text: string): DownloadableMessage | null {
   if (!DOWNLOADABLE_MESSAGE_TYPES.has(msgType) || !text) return null
+  const encrypted = readGroupAttachment(text)
+  if (encrypted) return { url: encrypted.url, fileName: encrypted.name, encryptedGroupMedia: encrypted }
   let url = text
   let fileName = ''
   if (msgType === 'video' || msgType === 'file') {
@@ -465,6 +470,8 @@ export default function Chat() {
 
   const friend = friends.find(f => f.id === id)
   const group = groups.find(g => g.id === id)
+  const groupActor = group?.self_id || user?.id
+  const remoteGroup = !!group?.host_domain
   const chatName = isGroup ? (group?.name || id) : (friend?.nickname || id)
   const isOwner = isGroup && group?.owner_id === user?.id
   const currentAutoDelete = isGroup ? (group?.auto_delete ?? 0) : (friend?.auto_delete ?? 0)
@@ -502,7 +509,7 @@ export default function Chat() {
 
   const buildReplyReference = useCallback((msg: any, displayText: string): ReplyReference => {
     const payload = decodeMessagePayload(displayText)
-    const isMe = msg.from === user?.id
+    const isMe = msg.from === (isGroup ? groupActor : user?.id)
     const senderName = isMe
       ? (user?.nickname || user?.username || t('common.me'))
       : (msg.from_nickname || friend?.nickname || friend?.username || msg.from)
@@ -513,7 +520,7 @@ export default function Chat() {
       msgType: msg.msg_type || 'text',
       preview: messagePreview(msg.msg_type || 'text', payload.body),
     }
-  }, [friend, messagePreview, t, user])
+  }, [friend, groupActor, isGroup, messagePreview, t, user])
 
   const openMessageMenu = useCallback((reply: ReplyReference, x: number, y: number) => {
     const menuWidth = 132
@@ -565,7 +572,7 @@ export default function Chat() {
     if (!selectedDownloads.size || downloadProgress) return
     const items = Array.from(selectedDownloads.values()).slice(0, MAX_BATCH_DOWNLOADS)
     setDownloadProgress({ completed: 0, total: items.length })
-    if (canExportFilesNatively()) {
+    if (canExportFilesNatively() && items.every(item => !item.encryptedGroupMedia)) {
       try {
         const result = await exportFilesNatively(items)
         setDownloadProgress(null)
@@ -582,12 +589,42 @@ export default function Chat() {
       }
       return
     }
+    if (canExportFilesNatively() && navigator.share) {
+      try {
+        const files: File[] = []
+        let failed = 0
+        for (const [index, item] of items.entries()) {
+          try {
+            const blob = item.encryptedGroupMedia
+              ? await openGroupAttachment(item.encryptedGroupMedia)
+              : await downloadFileFromServer(item.url)
+            files.push(new File([blob], item.fileName.replace(/[\\/:*?"<>|]/g, '_'), { type: blob.type }))
+          } catch {
+            failed++
+          }
+          setDownloadProgress({ completed: index + 1, total: items.length })
+        }
+        if (!files.length) throw new Error('No files to export')
+        await navigator.share({ files })
+        setDownloadSelectionMode(false)
+        setSelectedDownloads(new Map())
+        if (failed) alert(t('chat.batch_download_partial').replace('{count}', String(failed)))
+      } catch (error) {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) {
+          alert(t('chat.batch_download_partial').replace('{count}', String(items.length)))
+        }
+      } finally {
+        setDownloadProgress(null)
+      }
+      return
+    }
     let failed = 0
     const usedNames = new Set<string>()
     for (let index = 0; index < items.length; index++) {
       const item = items[index]
       try {
-        const blobUrl = URL.createObjectURL(await downloadFileFromServer(item.url))
+        const blobUrl = URL.createObjectURL(await (item.encryptedGroupMedia
+          ? openGroupAttachment(item.encryptedGroupMedia) : downloadFileFromServer(item.url)))
         let fileName = item.fileName.replace(/[\\/:*?"<>|]/g, '_')
         if (usedNames.has(fileName)) {
           const dot = fileName.lastIndexOf('.')
@@ -649,12 +686,14 @@ export default function Chat() {
 
   // ── Upload helper with progress ──
   const uploadWithProgress = async (file: File, label: string): Promise<{ url: string }> => {
+    if (isGroup && file.size > MAX_GROUP_ATTACHMENT_BYTES) throw new SecurityError('chat.group_attachment_limit')
     setUploadProgress(0)
     setUploadLabel(label)
     try {
-      const res = await uploadFileWithProgress(file, (pct) => setUploadProgress(pct))
+      const encrypted = isGroup ? await encryptGroupAttachment(file) : undefined
+      const res = await uploadFileWithProgress(encrypted?.file || file, (pct) => setUploadProgress(pct))
       setUploadProgress(-1)
-      return res
+      return encrypted ? { url: encrypted.describe(res.url) } : res
     } catch (err) {
       setUploadProgress(-1)
       throw err
@@ -676,11 +715,14 @@ export default function Chat() {
     setShowJumpToBottom(false)
     const path = isGroup ? `/api/messages/group/${id}?limit=50000` : `/api/messages/private/${id}?limit=50000`
 
+    let latest: number | undefined
     const loadMessages = async () => {
-      if (isGroup) await fetchGroupKeys(id).catch(() => {})
+      const after = remoteGroup ? latest : undefined
+      if (isGroup && after === undefined) await fetchGroupKeys(id).catch(() => {})
 
-      const msgs = isGroup ? await getGroupHistory(id) : await get(path)
+      const msgs = isGroup ? after === undefined ? await getGroupHistory(id) : await getNewGroupMessages(id, after) : await get(path)
       if (!Array.isArray(msgs)) return
+      if (remoteGroup) latest = Math.max(latest || 0, ...msgs.map(message => message.server_seq || 0))
 
       // Client-side defense: filter out expired messages based on auto_delete
       const autoDeleteSec = isGroup ? (group?.auto_delete ?? 0) : (friend?.auto_delete ?? 0)
@@ -694,7 +736,7 @@ export default function Chat() {
       if (!isGroup) {
         serverMessages = await Promise.all(filtered.map(async (msg) => {
           try {
-            const isMe = msg.from === user?.id
+            const isMe = msg.from === (isGroup ? groupActor : user?.id)
             if (isMe && msg.self_ciphertext && msg.self_header) {
               const decrypted = await decryptSignedMessage(msg)
               const text = await unprotectPresentationText(decrypted)
@@ -724,8 +766,17 @@ export default function Chat() {
       setMessages(id, merged)
     }
 
-    loadMessages().catch(() => {}).finally(() => setHistoryLoaded(true))
-  }, [id, presentationStateVersion, lang])
+    let pending = false
+    const refresh = () => {
+      if (pending) return
+      pending = true
+      loadMessages().catch(() => {}).finally(() => { pending = false; setHistoryLoaded(true) })
+    }
+    refresh()
+    if (!remoteGroup) return
+    const timer = window.setInterval(refresh, 5000)
+    return () => window.clearInterval(timer)
+  }, [id, presentationStateVersion, lang, remoteGroup])
 
   useEffect(() => {
     if (!historyLoaded || scrollRestoredRef.current) return
@@ -798,7 +849,7 @@ export default function Chat() {
         client_msg_id: clientMsgId,
         ts: Date.now(),
         delivery_status: 'queued',
-        from: user.id,
+        from: isGroup ? groupActor : user.id,
         msg_type: msgType,
         // Private messages use their protected body when text appearance encryption is enabled.
         decrypted: wireContent,
@@ -815,7 +866,15 @@ export default function Chat() {
       if (isGroup) {
         const encrypted = await encryptGroupMessage(id, wireContent, msgType, clientMsgId)
         Object.assign(pendingMsg, encrypted, { signature_valid: true })
-        sent = sendWs({ type: 'message', client_msg_id: clientMsgId, msg_type: msgType, group_id: id, ...encrypted })
+        const envelope = { type: 'message', client_msg_id: clientMsgId, msg_type: msgType, group_id: id, ...encrypted }
+        if (remoteGroup || !group) {
+          const ack = await post(`/api/groups/${id}/send`, envelope)
+          Object.assign(pendingMsg, { id: ack.msg_id, server_seq: ack.server_seq, delivery_status: 'sent' })
+          ;(window as any).__pendingMsg = null
+          sent = true
+        } else {
+          sent = sendWs(envelope)
+        }
       } else {
         const keys = getKeys()
         const recipientPub = friend?.ik_pub
@@ -890,16 +949,19 @@ export default function Chat() {
     if (selectedFiles.length > MAX_IMAGES_PER_SEND) alert(t('chat.image_limit'))
 
     let failed = false
+    let tooLarge = false
     // Preserve the selection order and reuse the existing per-file progress UI.
     for (let index = 0; index < files.length; index++) {
       try {
         const label = `${t('chat.uploading_image')} (${index + 1}/${files.length})`
         const { url } = await uploadWithProgress(files[index], label)
-        sendMessage(url, 'image', { url })
-      } catch {
-        failed = true
+        await sendMessage(url, 'image', { url })
+      } catch (error) {
+        if (error instanceof SecurityError && error.key === 'chat.group_attachment_limit') tooLarge = true
+        else failed = true
       }
     }
+    if (tooLarge) alert(t('chat.group_attachment_limit'))
     if (failed) alert(t('chat.upload_failed'))
   }
 
@@ -910,10 +972,10 @@ export default function Chat() {
     setShowAttachPanel(false)
     try {
       const { url } = await uploadWithProgress(file, t('chat.uploading_video'))
-      const meta = JSON.stringify({ url, fileName: file.name, fileSize: file.size, fileType: file.type })
+      const meta = isGroup ? url : JSON.stringify({ url, fileName: file.name, fileSize: file.size, fileType: file.type })
       sendMessage(meta, 'video', { url })
-    } catch {
-      alert(t('chat.upload_failed'))
+    } catch (error) {
+      alert(securityErrorText(error, 'chat.upload_failed'))
     }
   }
 
@@ -926,10 +988,10 @@ export default function Chat() {
     setShowAttachPanel(false)
     try {
       const { url } = await uploadWithProgress(file, t('chat.uploading_file'))
-      const meta = JSON.stringify({ url, fileName: file.name, fileSize: file.size, fileType: file.type })
+      const meta = isGroup ? url : JSON.stringify({ url, fileName: file.name, fileSize: file.size, fileType: file.type })
       await sendMessage(meta, 'file', { url, fileName: file.name, fileSize: file.size, fileType: file.type })
-    } catch {
-      alert(t('chat.upload_failed'))
+    } catch (error) {
+      alert(securityErrorText(error, 'chat.upload_failed'))
     } finally {
       fileUploadRef.current = false
     }
@@ -1066,8 +1128,8 @@ export default function Chat() {
         )
         const { url } = await uploadWithProgress(file, t('chat.uploading_voice'))
         sendMessage(url, 'voice', { url, duration: finalDuration })
-      } catch {
-        alert(t('chat.upload_failed'))
+      } catch (error) {
+        alert(securityErrorText(error, 'chat.upload_failed'))
       }
     }
     rec.stop()
@@ -1178,19 +1240,19 @@ export default function Chat() {
     } catch { return null }
   }
 
-  const saveAttachment = async (url: string, requestedName?: string, fileType?: string) => {
+  const saveAttachment = async (url: string, requestedName?: string, fileType?: string, plain?: Blob) => {
     if (attachmentSaveRef.current) return
     attachmentSaveRef.current = true
     setSavingAttachmentUrl(url)
     let nativeSaveId: string | undefined
     try {
       const fileName = (requestedName || 'attachment').replace(/[\\/:*?"<>|]/g, '_')
-      if (canExportFilesNatively()) {
+      if (!plain && canExportFilesNatively()) {
         const result = await exportFilesNatively([{ url: normalizeFileUrl(url), fileName }])
         if (!result.cancelled && result.failed) throw new Error('Native file export failed')
         return
       }
-      const blob = await downloadFileFromServer(url)
+      const blob = plain ?? await downloadFileFromServer(url)
 
       // Android WebView does not reliably honor downloads whose source is a
       // blob: URL. Stream the authenticated response into a native temporary
@@ -1254,6 +1316,10 @@ export default function Chat() {
     }
     if (isEncFailed) {
       return <span style={{ fontStyle: 'italic', color: 'var(--text-muted)' }}><Lock size={16} /> {t('chat.decrypt_failed')}</span>
+    }
+    if (isGroup && displayText.startsWith('pp-media-v1.')) {
+      return <GroupAttachment value={displayText} kind={msg.msg_type} view={setViewingImage}
+        save={(blob, name, mime) => { void saveAttachment('', name, mime, blob) }} />
     }
     if (msg.msg_type === 'image') {
       const imgUrl = normalizeFileUrl(displayText)
@@ -1328,6 +1394,9 @@ export default function Chat() {
           <h1>{t('chat.settings')}</h1>
         </div>
         <div className="page-body">
+          <p style={{ padding: '12px 16px 4px', fontSize: 13, color: 'var(--text-muted)' }}>
+            {t(isGroup ? 'call.local_group_only' : 'call.local_friends_only')}
+          </p>
           {!isGroup && (
             <div style={{ padding: 16, display: 'flex', alignItems: 'center', gap: 12, background: 'var(--bg-card)', margin: '8px 16px', borderRadius: 12 }}>
               <span style={{ fontSize: 24 }}><Lock size={16} /></span>
@@ -1458,20 +1527,20 @@ export default function Chat() {
           <>
           {!isGroup && (
             <>
-              <button className="icon-btn" title={t('call.voice')}
+              <button className="icon-btn" aria-label={t('call.voice')} title={t('call.voice') + ' · ' + t('call.local_friends_only')}
                 onClick={() => call.startCall(id!, false)}
                 style={{ fontSize: 18 }}><Phone size={18} /></button>
-              <button className="icon-btn" title={t('call.video')}
+              <button className="icon-btn" aria-label={t('call.video')} title={t('call.video') + ' · ' + t('call.local_friends_only')}
                 onClick={() => call.startCall(id!, true)}
                 style={{ fontSize: 18 }}><VideoIcon size={18} /></button>
             </>
           )}
-          {isGroup && (
+          {isGroup && group && !remoteGroup && (
             <>
-              <button className="icon-btn" title={t('call.group_voice') || 'Group Voice Call'}
+              <button className="icon-btn" aria-label={t('call.group_voice')} title={t('call.group_voice') + ' · ' + t('call.local_group_only')}
                 onClick={() => groupCall.startGroupCall(id!, false, group?.name)}
                 style={{ fontSize: 18 }}><Phone size={18} /></button>
-              <button className="icon-btn" title={t('call.group_video') || 'Group Video Call'}
+              <button className="icon-btn" aria-label={t('call.group_video')} title={t('call.group_video') + ' · ' + t('call.local_group_only')}
                 onClick={() => groupCall.startGroupCall(id!, true, group?.name)}
                 style={{ fontSize: 18 }}><VideoIcon size={18} /></button>
             </>
@@ -1518,7 +1587,7 @@ export default function Chat() {
       <div className="chat-messages-shell">
       <div ref={messagesContainerRef} className="chat-messages" onScroll={updateScrollState}>
         {messages.map((msg, i) => {
-          const isMe = msg.from === user?.id
+          const isMe = msg.from === (isGroup ? groupActor : user?.id)
           const rawDisplayText = msg.decrypted || msg.ciphertext
           const payload = decodeMessagePayload(rawDisplayText)
           const displayText = payload.body

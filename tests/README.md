@@ -1,8 +1,8 @@
 # Security and localization tests
 
-Version **2.7.0**, iOS build **55**. Run from the `ppp-ios` repository root:
+Version **2.7.3**, iOS build **56**. Run from the `ppp-ios` repository root:
 
-2.7.0 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.7.3 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
@@ -187,3 +187,11 @@ Syncs shared frontend `d12cc71`, adding read-only federated timelines and per-po
 With two test servers, check allowlisted sources, named and anonymous public posts, local-only post exclusion, media, paging and read-only detail controls. Test the public sharing checkbox only with a source that has enabled publishing. Verify the Profile footer shows 2.7.0.
 
 The clean frontend build, Capacitor sync, regression checks, signed simulator build with `CODE_SIGNING_ALLOWED=YES`, and signature verification passed. The login screen rendered on iPhone 18 Pro Max. The user confirmed simulator testing passed.
+
+## 2.7.3 update (2026-12-09)
+
+Syncs the shared frontend through `b436003`. Enabled timeline sources appear automatically. Federation adds friend requests, end-to-end encrypted private text, and group invitations and QR admission. New group images, video, voice, and files are encrypted before upload, with a 64 MiB per-file limit. Calls remain local to the server. Federation requires compatible servers.
+
+On two compatible HTTPS servers, verify automatic source tabs, cross-server friend requests and private text, group invitation acceptance and QR join. Check encrypted group media, single and mixed batch exports, and local-only calls. Run `npm run test:attachments` for encryption, byte-limit, and tamper checks. Verify the Profile footer shows 2.7.3.
+
+The clean frontend build, regression checks, and signed simulator build passed. The user confirmed manual testing passed on iPhone 18 Pro Max.
