@@ -12,7 +12,7 @@
 
 The complete release history has moved to [changelog.md](changelog.md).
 
-Version **2.7.3** (iOS build 56) adds federated messaging and encrypted group attachments.
+Version **2.7.6** (iOS build 57) upgrades the LiveKit client.
 
 ### iPhone Duo and iPhone 17 family support
 
@@ -77,7 +77,7 @@ After sign-in and local secure-state restoration, the app displays an extra-pass
 
 ## Friendships, group encryption and upgrades
 
-- The Profile footer displays `PaperPhonePlus v2.7.3`. The app and Share Extension both use 2.7.3 (build 56).
+- The Profile footer displays `PaperPhonePlus v2.7.6`. The app and Share Extension both use 2.7.6 (build 57).
 - Deploy an upstream server revision containing `d3e95fe` and `0d65d79`, and upgrade participating group clients together. The server 2.7.0 admin dashboard can repair one-sided accepted friendships. User profiles support sending friend requests and removing a friendship from both lists. The client refreshes friends on `friendship_changed` and reconnect.
 - New group messages use Sender Key encryption and Ed25519 signatures. Group member keys come from the server; live messages also check current membership and key epoch. Group messaging works without private verification or an unlocked text appearance password. Older group messages with text appearance encryption still need their original password, and history with missing Sender Keys remains pending recovery.
 - Private contacts complete mutual identity verification with a shared text appearance password. Green private identity badges reflect local trust records. Changed identity or signing keys require offline confirmation and re-verification.
@@ -93,7 +93,7 @@ Frontend
   Zustand — State management
   libsodium-wrappers-sumo — Curve25519 / XSalsa20-Poly1305 (WebAssembly)
   crystals-kyber-js — Retained library (the 2.6.0 signed protocol does not use ML-KEM)
-  LiveKit Client — SFU-based private and group voice/video calls
+  LiveKit Client 2.26.3 — SFU-based private and group voice/video calls
   Web Audio API — Real-time voice modulation
   jsQR — QR decoding fallback for iOS WKWebView
 
@@ -155,7 +155,7 @@ ppp-ios/
 
 ## Requirements
 
-- **Node.js** ≥ 18
+- **Node.js** ≥ 22.22
 - **npm** ≥ 9
 - **Xcode** ≥ 27.1 (with the iOS 27.1 SDK for iPhone Duo; the deployment target remains iOS 16)
 - **Swift Package Manager** (Capacitor-managed iOS native dependencies)
@@ -226,6 +226,14 @@ xcodebuild \
 Installing over the existing simulator app preserves its login state and Keychain. Uninstall first only when account and local data should intentionally be erased.
 
 ---
+
+## 2.7.6
+
+Syncs shared frontend `e924d32` and upgrades the LiveKit client used for voice and video calls to 2.26.3.
+
+Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The app launched on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+On 2026-12-12, the signed 2.7.6 (57) Release archive and IPA passed verification. App Store Connect accepted the upload and began processing.
 
 ## 2.7.3
 

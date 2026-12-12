@@ -1,8 +1,8 @@
 # Security and localization tests
 
-Version **2.7.3**, iOS build **56**. Run from the `ppp-ios` repository root:
+Version **2.7.6**, iOS build **57**. Run from the `ppp-ios` repository root:
 
-2.7.3 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.7.6 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
@@ -195,3 +195,11 @@ Syncs the shared frontend through `b436003`. Enabled timeline sources appear aut
 On two compatible HTTPS servers, verify automatic source tabs, cross-server friend requests and private text, group invitation acceptance and QR join. Check encrypted group media, single and mixed batch exports, and local-only calls. Run `npm run test:attachments` for encryption, byte-limit, and tamper checks. Verify the Profile footer shows 2.7.3.
 
 The clean frontend build, regression checks, and signed simulator build passed. The user confirmed manual testing passed on iPhone 18 Pro Max.
+
+## 2.7.6 update (2026-12-12)
+
+Syncs shared frontend `e924d32` and upgrades the LiveKit client used for voice and video calls to 2.26.3.
+
+On compatible clients, check incoming and outgoing private calls, group voice and video calls, mute and camera controls, reconnect, and hang-up. Verify the Profile footer shows 2.7.6.
+
+Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The app launched on iPhone 18 Pro Max. The user confirmed manual testing passed.

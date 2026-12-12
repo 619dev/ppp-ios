@@ -4,7 +4,7 @@ This package is used to host SPM dependencies for your Capacitor project
 
 Do not modify the contents of it or there may be unintended consequences.
 
-App release 2.7.3 (build 56) supports adaptive iPhone Duo layouts on iOS 27.1 and iPhone 17 family layouts on iOS 27. Build the containing App project with Xcode 27.1 or newer; the minimum deployment target remains iOS 16. See the [main README](../../../README_EN.md) and [device validation record](../../../tests/ios-device-compatibility.md). This note does not change the generated Swift package configuration.
+App release 2.7.6 (build 57) supports adaptive iPhone Duo layouts on iOS 27.1 and iPhone 17 family layouts on iOS 27. Build the containing App project with Xcode 27.1 or newer; the minimum deployment target remains iOS 16. See the [main README](../../../README_EN.md) and [device validation record](../../../tests/ios-device-compatibility.md). This note does not change the generated Swift package configuration.
 
 2.6.6 adds shared-client media caching and Timeline improvements without adding Swift package dependencies.
 
@@ -39,3 +39,9 @@ The clean frontend build, Capacitor sync, regression checks, signed simulator bu
 Syncs the shared frontend through `b436003`. Enabled timeline sources appear automatically. Federation adds friend requests, end-to-end encrypted private text, and group invitations and QR admission. New group images, video, voice, and files are encrypted before upload, with a 64 MiB per-file limit. Calls remain local to the server. Federation requires compatible servers.
 
 The clean frontend build, regression checks, and signed simulator build passed. The user confirmed manual testing passed on iPhone 18 Pro Max.
+
+## 2.7.6 update (2026-12-12)
+
+Syncs shared frontend `e924d32` and upgrades the LiveKit client used for voice and video calls to 2.26.3.
+
+Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The app launched on iPhone 18 Pro Max. The user confirmed manual testing passed.
