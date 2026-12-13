@@ -1,14 +1,15 @@
 # Security and localization tests
 
-Version **2.7.6**, iOS build **57**. Run from the `ppp-ios` repository root:
+Version **2.7.7**, iOS build **58**. Run from the `ppp-ios` repository root:
 
-2.7.6 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.7.7 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
 npm run test:security
 npm run test:attachments
 npm run test:media-cache
+npm run test:timeline
 npm run test:i18n
 npm run build
 npx cap sync ios
@@ -203,3 +204,11 @@ Syncs shared frontend `e924d32` and upgrades the LiveKit client used for voice a
 On compatible clients, check incoming and outgoing private calls, group voice and video calls, mute and camera controls, reconnect, and hang-up. Verify the Profile footer shows 2.7.6.
 
 Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The app launched on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.7.7 update (2026-12-13)
+
+Syncs shared frontend `baeb638`. Timeline restores scroll position on detail and system back navigation, reuses list and detail snapshots for five minutes, and supports manual refresh. The feed loads video covers, and media persists across reconnects with an IndexedDB fallback. Text appearance unlocks manually in Message privacy, with automatic locking still available.
+
+The Timeline test uses Chrome (override with `CHROME_BIN`) and a local loopback server. On iOS, open details midway down the feed, use both back controls, switch tabs, and check manual refresh. Confirm media reuse, manual text appearance unlock, automatic locking, and the Profile footer.
+
+Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.

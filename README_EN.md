@@ -12,7 +12,7 @@
 
 The complete release history has moved to [changelog.md](changelog.md).
 
-Version **2.7.6** (iOS build 57) upgrades the LiveKit client.
+Version **2.7.7** (iOS build 58) improves Timeline navigation and media caching, and moves text appearance unlocking to Message privacy.
 
 ### iPhone Duo and iPhone 17 family support
 
@@ -44,7 +44,7 @@ This project uses [Capacitor](https://capacitorjs.com/) to package the React + T
 | 👥 Group Chat | Up to 2000 members; new messages require signatures and Sender Key encryption, with epoch rotation on membership changes |
 | 💬 Messaging | Text, images, videos, documents, voice messages, emoji, and Telegram stickers; batch-download up to 20 file messages at once |
 | 🗂️ File Storage | Supports server-local storage and legacy R2 URL migration; profile and social media are permanent while chat attachments use temporary storage |
-| 🔏 Message Privacy | Optional extra password and eight text appearances, with secure unlock prompting after login or automatic locking |
+| 🔏 Message Privacy | Optional extra password and eight text appearances, with manual unlock in Message privacy |
 | 🎨 Native-oriented UI | Platform system typography, content-first message surfaces, iPhone safe areas, and system accessibility preferences |
 | 📴 Offline Browsing | Caches contacts, groups, chat history, Moments, Timeline posts, and media, with one-tap cleanup |
 | 📷 QR Scanner | Uses native `BarcodeDetector` with a `jsQR` fallback for iOS WKWebView |
@@ -73,11 +73,11 @@ The extra password is never uploaded, synchronized automatically, or distributed
 
 The app does not persist the extra password. While unlocked it exists only in the current process memory; locally, the app stores only a random salt and AES-GCM verification data used to check whether an entered password is correct. Users can lock immediately or automatically 5, 15, 30, or 60 minutes after the app leaves the foreground. This layer adds an independent shared secret beyond E2EE; it does not replace a strong password, device lock, or system secure storage, and it cannot provide absolute protection on a fully compromised device while the password remains in memory.
 
-After sign-in and local secure-state restoration, the app displays an extra-password dialog whenever Message privacy is enabled but the current process is still locked. A correct password restores plaintext display; an incorrect password preserves the locked state and shows an error; users may also cancel and continue browsing appearance ciphertext. The dialog returns after an immediate lock or once the configured background auto-lock interval expires.
+Unlock text appearance manually under Profile → Message privacy. A correct password restores plaintext display. While locked, messages remain visible in their encrypted text appearance.
 
 ## Friendships, group encryption and upgrades
 
-- The Profile footer displays `PaperPhonePlus v2.7.6`. The app and Share Extension both use 2.7.6 (build 57).
+- The Profile footer displays `PaperPhonePlus v2.7.7`. The app and Share Extension both use 2.7.7 (build 58).
 - Deploy an upstream server revision containing `d3e95fe` and `0d65d79`, and upgrade participating group clients together. The server 2.7.0 admin dashboard can repair one-sided accepted friendships. User profiles support sending friend requests and removing a friendship from both lists. The client refreshes friends on `friendship_changed` and reconnect.
 - New group messages use Sender Key encryption and Ed25519 signatures. Group member keys come from the server; live messages also check current membership and key epoch. Group messaging works without private verification or an unlocked text appearance password. Older group messages with text appearance encryption still need their original password, and history with missing Sender Keys remains pending recovery.
 - Private contacts complete mutual identity verification with a shared text appearance password. Green private identity badges reflect local trust records. Changed identity or signing keys require offline confirmation and re-verification.
@@ -226,6 +226,14 @@ xcodebuild \
 Installing over the existing simulator app preserves its login state and Keychain. Uninstall first only when account and local data should intentionally be erased.
 
 ---
+
+## 2.7.7
+
+Syncs shared frontend `baeb638`. Timeline restores scroll position on detail and system back navigation, reuses list and detail snapshots for five minutes, and supports manual refresh. The feed loads video covers, and media persists across reconnects with an IndexedDB fallback. Text appearance unlocks manually in Message privacy, with automatic locking still available.
+
+Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+On 2026-12-13, the signed 2.7.7 (58) Release archive and IPA passed verification. App Store Connect accepted the upload and began processing.
 
 ## 2.7.6
 

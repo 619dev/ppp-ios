@@ -4,7 +4,7 @@ This package is used to host SPM dependencies for your Capacitor project
 
 Do not modify the contents of it or there may be unintended consequences.
 
-App release 2.7.6 (build 57) supports adaptive iPhone Duo layouts on iOS 27.1 and iPhone 17 family layouts on iOS 27. Build the containing App project with Xcode 27.1 or newer; the minimum deployment target remains iOS 16. See the [main README](../../../README_EN.md) and [device validation record](../../../tests/ios-device-compatibility.md). This note does not change the generated Swift package configuration.
+App release 2.7.7 (build 58) supports adaptive iPhone Duo layouts on iOS 27.1 and iPhone 17 family layouts on iOS 27. Build the containing App project with Xcode 27.1 or newer; the minimum deployment target remains iOS 16. See the [main README](../../../README_EN.md) and [device validation record](../../../tests/ios-device-compatibility.md). This note does not change the generated Swift package configuration.
 
 2.6.6 adds shared-client media caching and Timeline improvements without adding Swift package dependencies.
 
@@ -45,3 +45,9 @@ The clean frontend build, regression checks, and signed simulator build passed. 
 Syncs shared frontend `e924d32` and upgrades the LiveKit client used for voice and video calls to 2.26.3.
 
 Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The app launched on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.7.7 update (2026-12-13)
+
+Syncs shared frontend `baeb638`. Timeline restores scroll position on detail and system back navigation, reuses list and detail snapshots for five minutes, and supports manual refresh. The feed loads video covers, and media persists across reconnects with an IndexedDB fallback. Text appearance unlocks manually in Message privacy, with automatic locking still available.
+
+Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.

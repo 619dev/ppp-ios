@@ -4,6 +4,15 @@ All notable changes and new features are recorded here. Historical entries below
 
 所有重要版本改动和新特性统一记录于此。下方历史条目由仓库原有文档迁移而来。
 
+## 2.7.7 — 2026-12-13
+
+- 同步公用前端 `baeb638`。时间线支持详情返回及系统返回后恢复阅读位置，列表和详情缓存五分钟并可手动刷新。列表仅读取视频封面，媒体缓存可跨重连复用，Cache Storage 不可用时回退到 IndexedDB。文本外观改在「消息隐私」手动解锁，继续支持自动锁定。
+- 个人信息页底部读取客户端版本，主应用和分享扩展统一为 2.7.7（build 58）。
+
+- 干净前端构建、Capacitor 同步、回归检查和 `CODE_SIGNING_ALLOWED=YES` 签名编译通过。已在 iPhone 18 Pro Max 启动并确认聊天列表正常显示，用户确认手测通过。
+
+- 正式签名归档和 IPA 校验通过。App Store Connect 已接收 2.7.7（58）并开始处理。
+
 ## 2.7.6 — 2026-12-12
 
 - 同步公用前端 `e924d32`，将语音和视频通话使用的 LiveKit 客户端升级至 2.26.3。
