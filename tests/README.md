@@ -1,8 +1,8 @@
 # Security and localization tests
 
-Version **2.7.7**, iOS build **58**. Run from the `ppp-ios` repository root:
+Version **2.8.0**, iOS build **59**. Run from the `ppp-ios` repository root:
 
-2.7.7 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.8.0 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
@@ -212,3 +212,11 @@ Syncs shared frontend `baeb638`. Timeline restores scroll position on detail and
 The Timeline test uses Chrome (override with `CHROME_BIN`) and a local loopback server. On iOS, open details midway down the feed, use both back controls, switch tabs, and check manual refresh. Confirm media reuse, manual text appearance unlock, automatic locking, and the Profile footer.
 
 Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.8.0 update (2026-12-14)
+
+Syncs the shared frontend through `2b58260`. Timeline and Moments skip black frames when creating video covers and use a placeholder if no usable frame is found. Profile highlights Message privacy while text appearance is locked, with a dismissible reminder. New Timeline posts default to federated visibility when the server enables publishing; users can clear the checkbox before posting. The matching server handles bulk repair of existing covers.
+
+Upload a video with a black intro and visible later frames, then upload an all-black clip. Verify cover selection and placeholder playback in Timeline and Moments. Check the Profile reminder and both dismissal options, the federation checkbox on a publishing-enabled server, and the 2.8.0 footer.
+
+The clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.

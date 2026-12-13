@@ -1,6 +1,6 @@
 # iPhone adaptive layout validation
 
-Version **2.7.7**, build **58** retains iPhone Duo adaptation for folded, partially open and fully open displays.
+Version **2.8.0**, build **59** retains iPhone Duo adaptation for folded, partially open and fully open displays.
 
 Target: iPhone Duo on iOS 27.1, and iPhone 17 / 17 Pro / 17 Pro Max / 17e / Air on iOS 27 (including the 27.0.1 device update). Keep the deployment target at iOS 16; build with Xcode 27.1 or newer for Duo display support.
 
@@ -35,7 +35,7 @@ A signed 2.6.5 (51) build launched after an in-place install on iPhone 17 Pro Ma
 1. On each phone, launch with and without an existing account. Verify the header, navigation, chat composer and home-indicator area.
 2. Focus login fields and the chat composer with the software keyboard enabled. The viewport should shrink above a docked keyboard, and the focused field, submit/send controls and modal content should remain reachable by scrolling. Dismiss the keyboard and confirm the viewport expands again.
 3. On Duo, repeat closed, open and partially open, in both rotations. Fold while typing and while a modal is open; preserve input and navigation state.
-4. Confirm the Profile footer displays `PaperPhonePlus v2.7.7` and that the app and Share Extension report 2.7.7 (58). Open the attachment/export picker, QR scanner, notifications, privacy unlock and incoming/outgoing call UI. Verify long translated labels and large accessibility text.
+4. Confirm the Profile footer displays `PaperPhonePlus v2.8.0` and that the app and Share Extension report 2.8.0 (59). Open the attachment/export picker, QR scanner, notifications, privacy unlock and incoming/outgoing call UI. Verify long translated labels and large accessibility text.
 5. Exercise camera, microphone, APNs, background/foreground and active calls on physical devices. Simulator launch screenshots do not establish those hardware and server-backed behaviors.
 
 References: [Apple Duo preparation](https://developer.apple.com/iphone-duo/prepare/), [UIKit scene migration](https://developer.apple.com/documentation/uikit/transitioning-to-the-uikit-scene-based-life-cycle).
@@ -81,3 +81,9 @@ Clean frontend build, Capacitor sync, regression checks, and the signed simulato
 Syncs shared frontend `baeb638`. Timeline restores scroll position on detail and system back navigation, reuses list and detail snapshots for five minutes, and supports manual refresh. The feed loads video covers, and media persists across reconnects with an IndexedDB fallback. Text appearance unlocks manually in Message privacy, with automatic locking still available.
 
 Clean frontend build, Capacitor sync, regression checks, and the signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.8.0 update (2026-12-14)
+
+Syncs the shared frontend through `2b58260`. Timeline and Moments skip black frames when creating video covers and use a placeholder if no usable frame is found. Profile highlights Message privacy while text appearance is locked, with a dismissible reminder. New Timeline posts default to federated visibility when the server enables publishing; users can clear the checkbox before posting. The matching server handles bulk repair of existing covers.
+
+The clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
