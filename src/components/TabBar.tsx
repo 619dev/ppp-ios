@@ -9,8 +9,8 @@ export default function TabBar({ alwaysVisible = false }: { alwaysVisible?: bool
   const unread = useStore(s => s.unread)
 
   // Hide TabBar on chat, user profile, group info pages
-  const hiddenPaths = ['/chat/', '/user/', '/group/', '/moments', '/timeline']
-  if (!alwaysVisible && hiddenPaths.some(p => location.pathname.startsWith(p))) return null
+  const hiddenPaths = ['/chat/', '/federated-chat/', '/user/', '/group/', '/moments', '/timeline']
+  if (location.pathname.startsWith('/federated-chat/') || (!alwaysVisible && hiddenPaths.some(p => location.pathname.startsWith(p)))) return null
 
   const totalUnread = Object.values(unread).reduce((a, b) => a + b, 0)
 

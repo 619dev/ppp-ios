@@ -4,7 +4,7 @@ This package is used to host SPM dependencies for your Capacitor project
 
 Do not modify the contents of it or there may be unintended consequences.
 
-App release 2.8.0 (build 59) supports adaptive iPhone Duo layouts on iOS 27.1 and iPhone 17 family layouts on iOS 27. Build the containing App project with Xcode 27.1 or newer; the minimum deployment target remains iOS 16. See the [main README](../../../README_EN.md) and [device validation record](../../../tests/ios-device-compatibility.md). This note does not change the generated Swift package configuration.
+App release 2.8.3 (build 62) supports adaptive iPhone Duo layouts on iOS 27.1 and iPhone 17 family layouts on iOS 27. Build the containing App project with Xcode 27.1 or newer; the minimum deployment target remains iOS 16. See the [main README](../../../README_EN.md) and [device validation record](../../../tests/ios-device-compatibility.md). This note does not change the generated Swift package configuration.
 
 2.6.6 adds shared-client media caching and Timeline improvements without adding Swift package dependencies.
 
@@ -57,3 +57,21 @@ Clean frontend build, Capacitor sync, regression checks, and the signed simulato
 Syncs the shared frontend through `2b58260`. Timeline and Moments skip black frames when creating video covers and use a placeholder if no usable frame is found. Profile highlights Message privacy while text appearance is locked, with a dismissible reminder. New Timeline posts default to federated visibility when the server enables publishing; users can clear the checkbox before posting. The matching server handles bulk repair of existing covers.
 
 The clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.8.1 update (2026-12-15)
+
+Syncs shared frontend `894b93f`. Federated private chats support encrypted media attachments and emoji, and federated conversations appear in the chat list. Text selection remains available in editors while ordinary interface elements avoid accidental selection. End-to-end federation testing requires compatible servers.
+
+The clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. Manual feature testing is pending.
+
+## 2.8.2 update (2026-12-15)
+
+Syncs shared frontend `f88cb24`. Cross-server private chats share the standard chat screen and support replies, batch downloads, media previews, voice effects, read receipts, typing indicators, and synchronized expiry. Cross-server chats hide the tab bar and call controls. Both sites require compatible servers and clients.
+
+The clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. Manual feature testing is pending.
+
+## 2.8.3 update (2026-12-15)
+
+Syncs shared frontend `77fe11f`. Cross-server profiles open from Contacts or the chat title and show presence and safety numbers, with local private remarks and signed identity verification. Both sites require compatible servers.
+
+Clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.

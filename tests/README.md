@@ -1,8 +1,8 @@
 # Security and localization tests
 
-Version **2.8.0**, iOS build **59**. Run from the `ppp-ios` repository root:
+Version **2.8.3**, iOS build **62**. Run from the `ppp-ios` repository root:
 
-2.8.0 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.8.3 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
@@ -10,6 +10,7 @@ npm run test:security
 npm run test:attachments
 npm run test:media-cache
 npm run test:timeline
+npm run test:federated-chat
 npm run test:i18n
 npm run build
 npx cap sync ios
@@ -220,3 +221,27 @@ Syncs the shared frontend through `2b58260`. Timeline and Moments skip black fra
 Upload a video with a black intro and visible later frames, then upload an all-black clip. Verify cover selection and placeholder playback in Timeline and Moments. Check the Profile reminder and both dismissal options, the federation checkbox on a publishing-enabled server, and the 2.8.0 footer.
 
 The clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.8.1 update (2026-12-15)
+
+Syncs shared frontend `894b93f`. Federated private chats support encrypted media attachments and emoji, and federated conversations appear in the chat list. Text selection remains available in editors while ordinary interface elements avoid accidental selection. End-to-end federation testing requires compatible servers.
+
+The federated chat browser test uses Chrome and a loopback server. On iOS, check federated conversations, media send and export, emoji, and text selection in the composer. Confirm local attachment export and the Profile footer.
+
+The clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. Manual feature testing is pending.
+
+## 2.8.2 update (2026-12-15)
+
+Syncs shared frontend `f88cb24`. Cross-server private chats share the standard chat screen and support replies, batch downloads, media previews, voice effects, read receipts, typing indicators, and synchronized expiry. Cross-server chats hide the tab bar and call controls. Both sites require compatible servers and clients.
+
+On two compatible servers, verify replies, attachment export, voice effects, typing, receipts, and expiry in both directions. Verify the Profile footer shows 2.8.2.
+
+The clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. Manual feature testing is pending.
+
+## 2.8.3 update (2026-12-15)
+
+Syncs shared frontend `77fe11f`. Cross-server profiles open from Contacts or the chat title and show presence and safety numbers, with local private remarks and signed identity verification. Both sites require compatible servers.
+
+On two compatible servers, open profiles from both entry points, check presence, edit and clear a private remark, compare safety numbers, and complete mutual identity verification. Verify the Profile footer shows 2.8.3.
+
+Clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
