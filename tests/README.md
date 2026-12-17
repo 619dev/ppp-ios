@@ -1,8 +1,8 @@
 # Security and localization tests
 
-Version **2.8.3**, iOS build **62**. Run from the `ppp-ios` repository root:
+Version **2.8.4**, iOS build **63**. Run from the `ppp-ios` repository root:
 
-2.8.3 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.8.4 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
@@ -243,5 +243,13 @@ The clean frontend build, regression checks, and signed simulator build with `CO
 Syncs shared frontend `77fe11f`. Cross-server profiles open from Contacts or the chat title and show presence and safety numbers, with local private remarks and signed identity verification. Both sites require compatible servers.
 
 On two compatible servers, open profiles from both entry points, check presence, edit and clear a private remark, compare safety numbers, and complete mutual identity verification. Verify the Profile footer shows 2.8.3.
+
+Clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.8.4 update (2026-12-17)
+
+Syncs shared frontend `fae4b11`. Direct calls and group meetings require LiveKit end-to-end media encryption. Deploy compatible servers and clients together. Devices need WebRTC encoded transforms. Calls stop if encryption cannot be established.
+
+`npm run test:security` covers signed media key delivery and synthetic LiveKit frame encryption, rotation and tamper rejection. Native acceptance requires a compatible server and peers. Check direct audio/video, a third meeting participant joining and leaving, reconnects, and rejection when encryption is unavailable. Check the Profile footer for 2.8.4.
 
 Clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.

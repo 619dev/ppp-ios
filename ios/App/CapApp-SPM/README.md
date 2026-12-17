@@ -4,7 +4,7 @@ This package is used to host SPM dependencies for your Capacitor project
 
 Do not modify the contents of it or there may be unintended consequences.
 
-App release 2.8.3 (build 62) supports adaptive iPhone Duo layouts on iOS 27.1 and iPhone 17 family layouts on iOS 27. Build the containing App project with Xcode 27.1 or newer; the minimum deployment target remains iOS 16. See the [main README](../../../README_EN.md) and [device validation record](../../../tests/ios-device-compatibility.md). This note does not change the generated Swift package configuration.
+App release 2.8.4 (build 63) supports adaptive iPhone Duo layouts on iOS 27.1 and iPhone 17 family layouts on iOS 27. Build the containing App project with Xcode 27.1 or newer; the minimum deployment target remains iOS 16. See the [main README](../../../README_EN.md) and [device validation record](../../../tests/ios-device-compatibility.md). This note does not change the generated Swift package configuration.
 
 2.6.6 adds shared-client media caching and Timeline improvements without adding Swift package dependencies.
 
@@ -73,5 +73,11 @@ The clean frontend build, regression checks, and signed simulator build with `CO
 ## 2.8.3 update (2026-12-15)
 
 Syncs shared frontend `77fe11f`. Cross-server profiles open from Contacts or the chat title and show presence and safety numbers, with local private remarks and signed identity verification. Both sites require compatible servers.
+
+Clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.8.4 update (2026-12-17)
+
+Syncs shared frontend `fae4b11`. Direct calls and group meetings require LiveKit end-to-end media encryption. Deploy compatible servers and clients together. Devices need WebRTC encoded transforms. Calls stop if encryption cannot be established.
 
 Clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.

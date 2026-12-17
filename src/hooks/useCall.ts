@@ -8,7 +8,7 @@ import {
   ConnectionState, LocalAudioTrack, Room, RoomEvent, Track,
   type RemoteParticipant, type RemoteTrack, type RemoteTrackPublication,
 } from 'livekit-client'
-import { post } from '../api/http'
+import { secureCall } from '../crypto/callMedia'
 import { sendWs, onWs } from '../api/socket'
 import { playCallRingtone, stopRingtone, showBrowserNotification } from '../utils/notification'
 import { useKeepAwake } from './useKeepAwake'
@@ -24,7 +24,6 @@ interface CallInfo {
   callId: string
 }
 
-type DirectTokenResponse = { url: string; token: string; room: string }
 
 export function useCall(userId: string | undefined) {
   const [callState, setCallState] = useState<CallState>('idle')
@@ -120,7 +119,7 @@ export function useCall(userId: string | undefined) {
 
     const room = roomRef.current
     roomRef.current = null
-    if (room) room.disconnect()
+    if (room) void room.dispose()
 
     if (audioCtxRef.current) {
       audioCtxRef.current.close().catch(() => {})
@@ -150,7 +149,7 @@ export function useCall(userId: string | undefined) {
   }, [])
 
   const failCall = useCallback((error: unknown) => {
-    console.error('[Call] LiveKit call failed:', error)
+    cleanup()
     setCallError(error instanceof Error ? error.message : 'Connection failed')
     callStateRef.current = 'error'
     setCallState('error')
@@ -158,15 +157,12 @@ export function useCall(userId: string | undefined) {
   }, [cleanup])
 
   const connectToCall = useCallback(async (info: CallInfo) => {
-    const auth = await post<DirectTokenResponse>('/api/calls/direct-token', {
-      peer_id: info.peerId,
-      call_id: info.callId,
+    const { room, connect } = await secureCall({ peer_id: info.peerId, call_id: info.callId }, (failed, error) => {
+      if (roomRef.current === failed) failCall(error)
+    }, ready => {
+      if (roomRef.current === ready) markConnected()
     })
-    const room = new Room({
-      adaptiveStream: true,
-      dynacast: true,
-      disconnectOnPageLeave: true,
-    })
+    if (callInfoRef.current?.callId !== info.callId) return room.dispose()
     roomRef.current = room
 
     const refreshRemote = () => attachRemoteTracks(room)
@@ -180,7 +176,6 @@ export function useCall(userId: string | undefined) {
     room.on(RoomEvent.TrackUnmuted, refreshRemote)
     room.on(RoomEvent.ParticipantConnected, () => {
       refreshRemote()
-      markConnected()
     })
     room.on(RoomEvent.ParticipantDisconnected, () => {
       refreshRemote()
@@ -191,9 +186,6 @@ export function useCall(userId: string | undefined) {
         callStateRef.current = 'connecting'
         setCallState('connecting')
       }
-      if (state === ConnectionState.Connected && room.remoteParticipants.size > 0) {
-        markConnected()
-      }
       if (
         state === ConnectionState.Disconnected
         && roomRef.current === room
@@ -201,7 +193,7 @@ export function useCall(userId: string | undefined) {
       ) cleanup()
     })
 
-    await room.connect(auth.url, auth.token, { autoSubscribe: true })
+    await connect()
     await room.localParticipant.setMicrophoneEnabled(true)
     if (info.isVideo) await room.localParticipant.setCameraEnabled(true)
 
@@ -218,7 +210,7 @@ export function useCall(userId: string | undefined) {
     if (localVideoElementRef.current) localVideoElementRef.current.srcObject = localStreamRef.current
     refreshRemote()
     return room
-  }, [attachRemoteTracks, cleanup, markConnected])
+  }, [attachRemoteTracks, cleanup, markConnected, failCall])
 
   const startCall = useCallback(async (peerId: string, isVideo: boolean) => {
     if (callStateRef.current !== 'idle') return
@@ -236,7 +228,7 @@ export function useCall(userId: string | undefined) {
     try {
       await connectToCall(info)
       if (callInfoRef.current?.callId !== info.callId || getCallState() === 'idle') {
-        roomRef.current?.disconnect()
+        void roomRef.current?.dispose()
         roomRef.current = null
         return
       }
@@ -260,12 +252,11 @@ export function useCall(userId: string | undefined) {
     try {
       await connectToCall(info)
       if (callInfoRef.current?.callId !== info.callId || getCallState() === 'idle') {
-        roomRef.current?.disconnect()
+        void roomRef.current?.dispose()
         roomRef.current = null
         return
       }
       sendWs({ type: 'call_answer', to: info.peerId, call_id: info.callId })
-      if (roomRef.current?.remoteParticipants.size) markConnected()
     } catch (error) {
       sendWs({ type: 'call_reject', to: info.peerId, call_id: info.callId })
       failCall(error)
@@ -292,7 +283,7 @@ export function useCall(userId: string | undefined) {
 
   const toggleMute = useCallback(async () => {
     const room = roomRef.current
-    if (!room) return
+    if (!room?.isE2EEEnabled || callStateRef.current !== 'connected') return
     const enable = isMuted
     await room.localParticipant.setMicrophoneEnabled(enable)
     setIsMuted(!enable)
@@ -300,7 +291,7 @@ export function useCall(userId: string | undefined) {
 
   const toggleCamera = useCallback(async () => {
     const room = roomRef.current
-    if (!room) return
+    if (!room?.isE2EEEnabled || callStateRef.current !== 'connected') return
     await room.localParticipant.setCameraEnabled(isCameraOff)
     setIsCameraOff(!isCameraOff)
   }, [isCameraOff])
@@ -395,9 +386,7 @@ export function useCall(userId: string | undefined) {
     })
     const unsubAnswer = onWs('call_answer', data => {
       if (data.call_id !== callInfoRef.current?.callId) return
-      if (roomRef.current?.remoteParticipants.size) {
-        markConnected()
-      } else if (!roomRef.current?.remoteParticipants.size) {
+      if (callStateRef.current !== 'connected') {
         callStateRef.current = 'connecting'
         setCallState('connecting')
       }

@@ -4,7 +4,7 @@ import {
   ConnectionState, LocalParticipant, Participant, RemoteParticipant, Room, RoomEvent,
   type RemoteTrack, type RemoteTrackPublication,
 } from 'livekit-client'
-import { post } from '../api/http'
+import { secureCall } from '../crypto/callMedia'
 import { onWs, sendWs } from '../api/socket'
 import { playCallRingtone, showBrowserNotification, stopRingtone } from '../utils/notification'
 import { useI18n } from './useI18n'
@@ -25,7 +25,6 @@ export interface PeerInfo {
   isHost: boolean
 }
 
-type TokenResponse = { url: string; token: string; is_host: boolean; max_participants: number }
 type MeetingCommand = { kind: 'mute-all' | 'mode'; mode?: MeetingMode }
 
 const decoder = new TextDecoder()
@@ -118,7 +117,8 @@ export function useGroupCall(userId: string | undefined) {
     durationTimer.current = null
     const room = roomRef.current
     roomRef.current = null
-    if (room) room.disconnect()
+    if (room) void room.dispose()
+    callIdRef.current = null
     setStatus('idle'); setCallId(null); setGroupId(null); setIsVideo(false)
     setIsMuted(false); setIsCameraOff(false); setDuration(0); setPeers(new Map())
     setLocalStream(null); setInviterName(''); setInviterAvatar(''); setGroupName('')
@@ -127,8 +127,10 @@ export function useGroupCall(userId: string | undefined) {
 
   const connectMeeting = useCallback(async (gid: string, cid: string, video: boolean) => {
     setError('')
-    const auth = await post<TokenResponse>('/api/calls/meeting-token', { group_id: gid, call_id: cid })
-    const room = new Room({ adaptiveStream: true, dynacast: true, disconnectOnPageLeave: true })
+    const { room, auth, connect } = await secureCall({ group_id: gid, call_id: cid }, (failed, error) => {
+      if (roomRef.current === failed) { cleanup(); setError(error.message) }
+    })
+    if (callIdRef.current !== cid) { await room.dispose(); return false }
     roomRef.current = room
     setIsHost(auth.is_host)
     setMaxParticipants(auth.max_participants || 100)
@@ -156,25 +158,29 @@ export function useGroupCall(userId: string | undefined) {
       } catch { /* malformed control packet */ }
     })
     room.on(RoomEvent.ConnectionStateChanged, state => {
-      if (state === ConnectionState.Disconnected && statusRef.current !== 'idle') cleanup()
+      if (state === ConnectionState.Disconnected && roomRef.current === room) cleanup()
     })
 
-    await room.connect(auth.url, auth.token, { autoSubscribe: true })
+    await connect()
+    if (roomRef.current !== room) return false
     await room.localParticipant.setMicrophoneEnabled(true)
     if (video) await room.localParticipant.setCameraEnabled(true)
+    if (roomRef.current !== room) return false
     syncLocalStream(room.localParticipant)
     syncPeers(room)
     setStatus('connected')
     setDuration(0)
     durationTimer.current = setInterval(() => setDuration(v => v + 1), 1000)
+    return true
   }, [applyMute, cleanup, sendCommand, syncPeers])
 
   const startGroupCall = useCallback(async (gid: string, video: boolean, gname?: string) => {
     if (statusRef.current !== 'idle') return
-    const cid = `gc_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
+    const cid = `gc_${Date.now()}_${crypto.randomUUID()}`
+    callIdRef.current = cid
     setCallId(cid); setGroupId(gid); setIsVideo(video); setGroupName(gname || ''); setStatus('connecting')
     try {
-      await connectMeeting(gid, cid, video)
+      if (!await connectMeeting(gid, cid, video)) return
       sendWs({ type: 'group_call_invite', group_id: gid, call_id: cid, is_video: video })
     } catch (e) {
       cleanup()
@@ -186,7 +192,7 @@ export function useGroupCall(userId: string | undefined) {
     if (!groupIdRef.current || !callIdRef.current) return
     stopRingtone(); setStatus('connecting')
     try {
-      await connectMeeting(groupIdRef.current, callIdRef.current, videoRef.current)
+      if (!await connectMeeting(groupIdRef.current, callIdRef.current, videoRef.current)) return
       sendWs({ type: 'group_call_join', group_id: groupIdRef.current, call_id: callIdRef.current })
     } catch (e) {
       cleanup()
@@ -201,7 +207,7 @@ export function useGroupCall(userId: string | undefined) {
 
   const toggleMute = useCallback(async () => {
     const room = roomRef.current
-    if (!room) return
+    if (!room?.isE2EEEnabled || statusRef.current !== 'connected') return
     const enable = isMuted
     if (enable && meetingMode === 'lecture' && !isHost) return
     await room.localParticipant.setMicrophoneEnabled(enable)
@@ -210,7 +216,7 @@ export function useGroupCall(userId: string | undefined) {
 
   const toggleCamera = useCallback(async () => {
     const room = roomRef.current
-    if (!room) return
+    if (!room?.isE2EEEnabled || statusRef.current !== 'connected') return
     await room.localParticipant.setCameraEnabled(isCameraOff)
     setIsCameraOff(!isCameraOff); syncLocalStream(room.localParticipant)
   }, [isCameraOff])

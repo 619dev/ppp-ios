@@ -12,7 +12,7 @@
 
 The complete release history has moved to [changelog.md](changelog.md).
 
-Version **2.8.3** (iOS build 62) adds cross-server friend profiles.
+Version **2.8.4** (iOS build 63) requires encrypted media for calls and meetings.
 
 ### iPhone Duo and iPhone 17 family support
 
@@ -77,7 +77,7 @@ Unlock text appearance manually under Profile → Message privacy. A correct pas
 
 ## Friendships, group encryption and upgrades
 
-- The Profile footer displays `PaperPhonePlus v2.8.3`. The app and Share Extension both use 2.8.3 (build 62).
+- The Profile footer displays `PaperPhonePlus v2.8.4`. The app and Share Extension both use 2.8.4 (build 63).
 - Deploy an upstream server revision containing `d3e95fe` and `0d65d79`, and upgrade participating group clients together. The server 2.7.0 admin dashboard can repair one-sided accepted friendships. User profiles support sending friend requests and removing a friendship from both lists. The client refreshes friends on `friendship_changed` and reconnect.
 - New group messages use Sender Key encryption and Ed25519 signatures. Group member keys come from the server; live messages also check current membership and key epoch. Group messaging works without private verification or an unlocked text appearance password. Older group messages with text appearance encryption still need their original password, and history with missing Sender Keys remains pending recovery.
 - Private contacts complete mutual identity verification with a shared text appearance password. Green private identity badges reflect local trust records. Changed identity or signing keys require offline confirmation and re-verification.
@@ -226,6 +226,14 @@ xcodebuild \
 Installing over the existing simulator app preserves its login state and Keychain. Uninstall first only when account and local data should intentionally be erased.
 
 ---
+
+## 2.8.4
+
+Syncs shared frontend `fae4b11`. Direct calls and group meetings require LiveKit end-to-end media encryption. Deploy compatible servers and clients together. Devices need WebRTC encoded transforms. Calls stop if encryption cannot be established.
+
+Clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+On 2026-12-17, the signed 2.8.4 (63) Release archive and IPA passed verification. App Store Connect accepted the upload and began processing.
 
 ## 2.8.3
 
