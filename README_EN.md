@@ -12,7 +12,7 @@
 
 The complete release history has moved to [changelog.md](changelog.md).
 
-Version **2.8.4** (iOS build 63) requires encrypted media for calls and meetings.
+Version **2.8.5** (iOS build 64) supports identity enrollment after an account reset.
 
 ### iPhone Duo and iPhone 17 family support
 
@@ -77,7 +77,7 @@ Unlock text appearance manually under Profile → Message privacy. A correct pas
 
 ## Friendships, group encryption and upgrades
 
-- The Profile footer displays `PaperPhonePlus v2.8.4`. The app and Share Extension both use 2.8.4 (build 63).
+- The Profile footer displays `PaperPhonePlus v2.8.5`. The app and Share Extension both use 2.8.5 (build 64).
 - Deploy an upstream server revision containing `d3e95fe` and `0d65d79`, and upgrade participating group clients together. The server 2.7.0 admin dashboard can repair one-sided accepted friendships. User profiles support sending friend requests and removing a friendship from both lists. The client refreshes friends on `friendship_changed` and reconnect.
 - New group messages use Sender Key encryption and Ed25519 signatures. Group member keys come from the server; live messages also check current membership and key epoch. Group messaging works without private verification or an unlocked text appearance password. Older group messages with text appearance encryption still need their original password, and history with missing Sender Keys remains pending recovery.
 - Private contacts complete mutual identity verification with a shared text appearance password. Green private identity badges reflect local trust records. Changed identity or signing keys require offline confirmation and re-verification.
@@ -226,6 +226,14 @@ xcodebuild \
 Installing over the existing simulator app preserves its login state and Keychain. Uninstall first only when account and local data should intentionally be erased.
 
 ---
+
+## 2.8.5
+
+Syncs shared frontend `e77042e`. After an administrator resets an account identity on a compatible server, the client enrolls fresh keys at authenticated login. iOS stages candidate keys in Keychain and activates them after authentication.
+
+Clean frontend build, automated regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The login screen rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+The signed 2.8.5 (64) Release archive and IPA passed verification. App Store Connect accepted the upload and began processing.
 
 ## 2.8.4
 

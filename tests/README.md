@@ -1,8 +1,8 @@
 # Security and localization tests
 
-Version **2.8.4**, iOS build **63**. Run from the `ppp-ios` repository root:
+Version **2.8.5**, iOS build **64**. Run from the `ppp-ios` repository root:
 
-2.8.4 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
+2.8.5 retains iPhone Duo / iOS 27.1 support for folded, partially open and fully open layouts, Mac-inspired wide-screen conversation panes, iPhone 17 family layouts, and full-display backgrounds without white safe-area bands. The deployment target remains iOS 16; build with Xcode 27.1 or newer. Detailed layout contracts and honest per-device coverage are in [iPhone compatibility](ios-device-compatibility.md).
 
 ```bash
 npm ci
@@ -253,3 +253,11 @@ Syncs shared frontend `fae4b11`. Direct calls and group meetings require LiveKit
 `npm run test:security` covers signed media key delivery and synthetic LiveKit frame encryption, rotation and tamper rejection. Native acceptance requires a compatible server and peers. Check direct audio/video, a third meeting participant joining and leaving, reconnects, and rejection when encryption is unavailable. Check the Profile footer for 2.8.4.
 
 Clean frontend build, regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The chat list rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.
+
+## 2.8.5 update
+
+Syncs shared frontend `e77042e`. After an administrator resets an account identity on a compatible server, the client enrolls fresh keys at authenticated login. iOS stages candidate keys in Keychain and activates them after authentication.
+
+The security suite covers candidate persistence, successful enrollment and device mismatch. Validate the full flow on a compatible server with a disposable account, including TOTP, retry after an interrupted login and the Profile footer.
+
+Clean frontend build, automated regression checks, and signed simulator build with `CODE_SIGNING_ALLOWED=YES` passed. The login screen rendered on iPhone 18 Pro Max. The user confirmed manual testing passed.

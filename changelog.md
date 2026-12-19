@@ -4,6 +4,15 @@ All notable changes and new features are recorded here. Historical entries below
 
 所有重要版本改动和新特性统一记录于此。下方历史条目由仓库原有文档迁移而来。
 
+## 2.8.5
+
+- 同步公用前端 `e77042e`。配套服务端管理员重置单个账号的身份后，客户端在下次认证登录时登记新密钥。iOS 使用 Keychain 暂存候选密钥，认证完成后启用。
+- 个人信息页底部、主应用和分享扩展更新为 2.8.5（build 64）。
+
+- 前端干净构建、自动化回归和 `CODE_SIGNING_ALLOWED=YES` 签名编译通过。已在 iPhone 18 Pro Max 确认登录页正常显示，用户确认手测通过。
+
+- 正式签名归档和 IPA 校验通过。App Store Connect 已接收 2.8.5（64）并开始处理。
+
 ## 2.8.4 — 2026-12-17
 
 - 同步公用前端 `fae4b11`。私聊通话和群会议必须使用 LiveKit 端到端媒体加密。双方需升级到兼容服务端和客户端，设备也需支持 WebRTC 编码转换。无法建立加密时，通话会停止。
